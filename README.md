@@ -1,61 +1,249 @@
 # Badminton Court Booking System
 
-This is a simple client-server program for booking badminton courts. It's built in C with multi-threading so the server can handle multiple bookings at the same time.
+A client-server based Badminton Court Booking System developed in C that demonstrates core Operating Systems concepts including multithreading, synchronization, file handling, file locking, socket programming, and inter-process communication.
 
-## What does it do?
+## Overview
 
-Basically, you have 3 courts and 4 days to book. Each day has 18 time slots. The server keeps track of which courts are available, and clients can connect and make reservations. Your bookings get saved so even if the server shuts down, they're not lost.
+This project was developed as an Operating Systems laboratory project to simulate a real-world badminton court reservation system. The application allows multiple users to simultaneously book, view, and cancel court reservations while ensuring data consistency and concurrency safety.
 
-## How to build it
+The system follows a client-server architecture where multiple clients connect to a central server using TCP sockets. The server manages bookings, synchronization, persistence, and administrative operations.
 
-Just run make:
+---
 
-    make all
+## Features
 
-Or if you only want the server or client:
+### Guest Features
 
-    make server
-    make client
+* Book badminton courts
+* View booking details using Booking ID
+* Cancel existing bookings
+* View available slots
 
-To clean up:
+### Admin Features
 
-    make clean
+* Secure admin authentication
+* View all bookings
+* Block courts for maintenance
+* Monitor court availability
 
-## Running it
+### System Features
 
-Start the server first:
+* Multi-user concurrent booking support
+* Persistent storage of bookings
+* Automatic periodic saving
+* Rolling booking window for future reservations
+* Graceful server shutdown with data preservation
+* Prevention of double booking through synchronization
 
-    ./server
+---
 
-It runs on port 8080. Then in another terminal, start the client:
+## Operating System Concepts Demonstrated
 
-    ./client
+### Multithreading
 
-Follow the prompts to book a slot. You'll need to enter your name, phone number, and pick a date and time.
+Each connected client is handled by a separate server thread, allowing multiple users to interact with the system simultaneously.
 
-## How it works
+### Synchronization
 
-There are 3 courts available. Each day is split into 18 time slots. When you make a booking, the server checks if a court is free at that time and then reserves it for you. The server uses locks to make sure two people don't book the same court at the same time. All the booking info gets saved to files so it's still there when the server restarts.
+Mutex locks are used to protect shared resources such as:
 
-## Files
+* Booking lists
+* Slot availability data
+* Court status information
 
-header.h - has the data structures and constants used everywhere
+This prevents race conditions during concurrent booking requests.
 
-Server/
-  server.c - the main server code
-  server_handlers.c - handles the client requests
-  server_storage.c - reads and writes the booking data
+### Socket Programming
 
-Client/
-  client.c - the main client program
-  client_booking.c - the booking logic
+TCP sockets provide communication between clients and the server.
 
-## Admin stuff
+### File Handling & Persistence
 
-There's an admin password for admin access: B@dminAdmin123
+Booking and slot data are stored persistently in files, ensuring reservations survive server restarts.
 
-## Requirements
+### File Locking
 
-You need GCC, pthread, and Linux/Unix. Pretty standard stuff.
+File locking mechanisms are used to prevent data corruption during concurrent write operations.
 
-This was made for OS LAB as a mini project.
+### Inter-Process Communication (IPC)
+
+Signal handling is implemented to safely terminate the server and save all data before shutdown.
+
+---
+
+## System Architecture
+
+```text
++------------+        TCP Socket        +------------+
+|  Client 1  | -----------------------> |            |
++------------+                          |            |
+                                        |            |
++------------+        TCP Socket        |   Server   |
+|  Client 2  | -----------------------> |            |
++------------+                          |            |
+                                        |            |
++------------+        TCP Socket        |            |
+|  Client N  | -----------------------> |            |
++------------+                          +------------+
+                                               |
+                                               |
+                                               v
+                                     +------------------+
+                                     | Persistent Files |
+                                     +------------------+
+```
+
+---
+
+## Project Structure
+
+```text
+BadmintonCourtBookingSystem/
+│
+├── header.h
+│
+├── Client/
+│   ├── client.c
+│   └── client_booking.c
+│
+├── Server/
+│   ├── server.c
+│   ├── server_handlers.c
+│   └── server_storage.c
+│
+├── Makefile
+│
+└── README.md
+```
+
+### File Description
+
+| File              | Purpose                                            |
+| ----------------- | -------------------------------------------------- |
+| header.h          | Shared data structures and constants               |
+| client.c          | Client UI and menu handling                        |
+| client_booking.c  | Booking workflow implementation                    |
+| server.c          | Main server initialization and connection handling |
+| server_handlers.c | Client request processing                          |
+| server_storage.c  | Persistent storage and booking management          |
+
+---
+
+## Building the Project
+
+### Prerequisites
+
+* GCC Compiler
+* POSIX Threads (pthread)
+* Linux/Unix Environment
+
+### Compile
+
+```bash
+make all
+```
+
+Or build individually:
+
+```bash
+make server
+make client
+```
+
+### Clean Build Files
+
+```bash
+make clean
+```
+
+---
+
+## Running the Application
+
+### Start Server
+
+```bash
+./server
+```
+
+### Start Client
+
+Open a separate terminal:
+
+```bash
+./client
+```
+
+---
+
+## Booking Workflow
+
+1. Connect to the server.
+2. Select Guest mode.
+3. Choose a day and time slot.
+4. Enter customer details.
+5. Confirm booking.
+6. Receive a unique Booking ID.
+
+The Booking ID can later be used to:
+
+* View booking details
+* Cancel reservations
+
+---
+
+## Concurrency Handling
+
+The system correctly handles scenarios where multiple users attempt to reserve the same slot simultaneously.
+
+Synchronization through mutex locks ensures:
+
+* No duplicate bookings
+* Accurate court availability
+* Consistent shared state
+
+---
+
+## Error Handling
+
+The system includes protection against:
+
+* Invalid user input
+* Invalid booking IDs
+* Booking unavailable slots
+* Past-date reservations
+* Memory allocation failures
+* Unauthorized admin access
+* Empty storage files
+* Concurrent file write conflicts
+
+Input validation is implemented using safe parsing techniques such as `fgets()` and `strtol()`.
+
+---
+
+## Future Improvements
+
+* Graphical User Interface (GUI)
+* Online payment integration
+* Database backend (MySQL/PostgreSQL)
+* Email/SMS booking notifications
+* User account management
+* Web-based client interface
+* Customizable number of slots/days
+
+---
+
+## Learning Outcomes
+
+This project demonstrates practical implementation of:
+
+* Process Communication
+* Thread Management
+* Synchronization Mechanisms
+* Mutual Exclusion
+* File Systems
+* Socket Programming
+* Signal Handling
+* Concurrent Server Design
+
+---
